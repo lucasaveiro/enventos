@@ -1,5 +1,7 @@
 import { spEndOfMonth, spParts, spStartOfMonth } from '@/lib/today'
 import { getFinanceiroScreen } from '@/lib/v2/screens'
+import { getIndicatorsScreen } from '@/lib/v2/indicatorsScreen'
+import { IndicadoresClient } from '@/components/v2/screens/IndicadoresClient'
 import { FinanceiroClient, type Period } from '@/components/v2/screens/FinanceiroClient'
 
 function parsePeriod(value?: string): Period {
@@ -23,9 +25,11 @@ function rangeOf(period: Period) {
 export default async function FinanceiroPage({
   searchParams,
 }: {
-  searchParams: Promise<{ periodo?: string }>
+  searchParams: Promise<{ periodo?: string; ver?: string }>
 }) {
-  const { periodo } = await searchParams
+  const { periodo, ver } = await searchParams
+  if (ver === 'indicadores') return <IndicadoresClient {...(await getIndicatorsScreen())} />
+
   const period = parsePeriod(periodo)
   const data = await getFinanceiroScreen(rangeOf(period))
   return <FinanceiroClient period={period} {...data} />

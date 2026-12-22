@@ -27,6 +27,7 @@ import { brl, brlExact } from '@/lib/v2/format'
 import type { V2Ledger, V2MonthPoint } from '@/lib/v2/types'
 import type { V2Totals } from '@/lib/v2/screens'
 import { RevenueChart } from '@/components/v2/RevenueChart'
+import { FinanceiroTabs } from '@/components/v2/FinanceiroTabs'
 import { EventDrawer } from '@/components/v2/EventDrawer'
 import { EmptyState, FilterChip, SectionHeader } from '@/components/v2/ui'
 import { cn } from '@/lib/utils'
@@ -178,19 +179,17 @@ export function FinanceiroClient({
 
   return (
     <div className="v2-fade">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h1 className="v2-h1">Financeiro</h1>
-        <div className="flex flex-wrap gap-2">
-          {PERIODS.map((p) => (
-            <FilterChip
-              key={p.key}
-              active={period === p.key}
-              onClick={() => router.push(`/v2/financeiro?periodo=${p.key}`)}
-            >
-              {p.label}
-            </FilterChip>
-          ))}
-        </div>
+      <FinanceiroTabs active="caixa" />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {PERIODS.map((p) => (
+          <FilterChip
+            key={p.key}
+            active={period === p.key}
+            onClick={() => router.push(`/v2/financeiro?periodo=${p.key}`)}
+          >
+            {p.label}
+          </FilterChip>
+        ))}
       </div>
 
       {/* ── Os três números que importam ──────────────────────────────────── */}

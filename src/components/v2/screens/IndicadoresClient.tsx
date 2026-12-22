@@ -113,6 +113,16 @@ function SpaceCard({ space, data, total }: { space: V2Space; data: Summary; tota
         {total > 0 && ` · ${percent(data.contracted, total)} do total`}
       </p>
       <dl className="mt-3 divide-y border-t" style={{ borderColor: 'var(--v2-line)' }}>
+        {data.unsigned.count > 0 && (
+          <>
+            <Row
+              label="Sem contrato anexado"
+              value={brl(data.unsigned.value)}
+              detail={plural(data.unsigned.count, 'evento', 'eventos')}
+            />
+            <Row label="Total com eles" value={brl(data.contracted + data.unsigned.value)} />
+          </>
+        )}
         <Row label="Eventos no período" value={String(data.events)} />
         <Row label="Valor médio por contrato" value={data.ticket === null ? '–' : brl(data.ticket)} />
         <Row label="À vista" value={String(data.cash)} />
@@ -310,7 +320,14 @@ export function IndicadoresClient({ spaces, events }: { spaces: V2Space[]; event
           label="Valor contratado"
           value={brl(view.total.contracted)}
           detail={
-            <Delta now={view.total.contracted} before={view.previous?.contracted} />
+            <>
+              <Delta now={view.total.contracted} before={view.previous?.contracted} />
+              {view.total.unsigned.count > 0 && (
+                <span className="block">
+                  {brl(view.total.contracted + view.total.unsigned.value)} com os eventos sem contrato anexado
+                </span>
+              )}
+            </>
           }
         />
         <Stat
@@ -370,8 +387,9 @@ export function IndicadoresClient({ spaces, events }: { spaces: V2Space[]; event
         </p>
         {view.total.unsigned.count > 0 && (
           <p>
-            {plural(view.total.unsigned.count, 'evento reservado', 'eventos reservados')} no período sem contrato
-            assinado ({brl(view.total.unsigned.value)}): fora do valor contratado e da antecedência.
+            {plural(view.total.unsigned.count, 'evento', 'eventos')} do período sem contrato assinado no sistema:{' '}
+            {brl(view.total.unsigned.value)}. O valor aparece separado, pela data do evento, e não entra na
+            antecedência. Ao anexar o contrato na página do evento, ele passa para o valor contratado.
           </p>
         )}
         {view.total.estimatedDates > 0 && (

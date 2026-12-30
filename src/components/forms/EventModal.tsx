@@ -203,6 +203,7 @@ export function EventModal({
     register,
     handleSubmit,
     setValue,
+    getValues,
     reset,
     watch,
     formState: { errors, isSubmitting },
@@ -324,6 +325,16 @@ export function EventModal({
       proposalNotes: '',
     })
   }, [isOpen, initialDate, initialEvent, initialCategory, setValue, reset])
+
+  // As listas chegam depois do preenchimento acima. Um <select> não exibe um
+  // valor cuja <option> ainda não existe, então Espaço e Cliente apareciam
+  // vazios ao editar. Reaplica o valor atual (inclusive o que o usuário já
+  // tiver escolhido) quando as opções ficam disponíveis.
+  useEffect(() => {
+    if (!isOpen) return
+    if (spaces.length > 0) setValue('spaceId', getValues('spaceId') ?? '')
+    if (clients.length > 0) setValue('clientId', getValues('clientId') ?? '')
+  }, [isOpen, spaces, clients, setValue, getValues])
 
   useEffect(() => {
     const allowedStatuses = STATUS_OPTIONS_BY_CATEGORY[selectedCategory]
